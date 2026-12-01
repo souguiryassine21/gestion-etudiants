@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h1>Statistiques</h1>
+
+<div class="carte-total">
+    <span class="grand-nombre">{{ total }}</span>
+    <span>étudiant(s) au total</span>
+</div>
+
+<div class="deux-colonnes">
+    <div>
+        <h2>Répartition par filière</h2>
+        <table>
+            <thead><tr><th>Filière</th><th>Nombre</th></tr></thead>
+            <tbody>
+                {% for l in par_filiere %}
+                <tr><td>{{ l.filiere }}</td><td>{{ l.nb }}</td></tr>
+                {% else %}
+                <tr><td colspan="2">Aucune donnée</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div>
+        <h2>Répartition par niveau</h2>
+        <table>
+            <thead><tr><th>Niveau</th><th>Nombre</th></tr></thead>
+            <tbody>
+                {% for l in par_niveau %}
+                <tr><td>{{ l.niveau }}</td><td>{{ l.nb }}</td></tr>
+                {% else %}
+                <tr><td colspan="2">Aucune donnée</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

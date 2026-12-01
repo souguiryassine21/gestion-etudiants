@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h1>{{ "Modifier" if modification else "Ajouter" }} un étudiant</h1>
+
+<form method="post" class="formulaire">
+    <label>Numéro
+        <input type="text" name="numero" value="{{ etudiant.numero or '' }}"
+               {% if modification %}readonly{% endif %} required>
+    </label>
+    <label>Nom
+        <input type="text" name="nom" value="{{ etudiant.nom or '' }}" required>
+    </label>
+    <label>Prénom
+        <input type="text" name="prenom" value="{{ etudiant.prenom or '' }}" required>
+    </label>
+    <label>Email
+        <input type="email" name="email" value="{{ etudiant.email or '' }}" required>
+    </label>
+    <label>Filière
+        <input type="text" name="filiere" value="{{ etudiant.filiere or '' }}"
+               placeholder="Ex : Informatique" required>
+    </label>
+    <label>Niveau
+        <select name="niveau" required>
+            {% for n in niveaux %}
+            <option value="{{ n }}" {% if etudiant.niveau == n %}selected{% endif %}>{{ n }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <div class="boutons">
+        <button type="submit" class="btn btn-ajouter">Enregistrer</button>
+        <a href="{{ url_for('index') }}" class="btn btn-annuler">Annuler</a>
+    </div>
+</form>
+{% endblock %}

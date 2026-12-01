@@ -1,0 +1,42 @@
+* { box-sizing: border-box; }
+body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f9; color: #222; }
+
+nav { background: #1f3a5f; padding: 14px 24px; display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+nav .logo { color: #fff; font-weight: bold; margin-right: auto; }
+nav a { color: #cfe0f5; text-decoration: none; }
+nav a:hover { color: #fff; }
+
+main { max-width: 1000px; margin: 24px auto; padding: 0 16px; }
+h1 { color: #1f3a5f; }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { padding: 10px 12px; border-bottom: 1px solid #e3e7ee; text-align: left; }
+th { background: #1f3a5f; color: #fff; }
+
+.btn { display: inline-block; padding: 6px 12px; border: none; border-radius: 4px;
+       color: #fff; text-decoration: none; cursor: pointer; font-size: 14px; }
+.btn-modifier { background: #f0a30a; }
+.btn-supprimer { background: #d64545; }
+.btn-ajouter { background: #2e9e5b; padding: 10px 18px; }
+.btn-annuler { background: #7b8794; padding: 10px 18px; }
+.actions { display: flex; gap: 6px; }
+.actions form { margin: 0; }
+
+.formulaire { background: #fff; padding: 20px; border-radius: 6px; max-width: 500px; }
+.formulaire label { display: block; margin-bottom: 14px; font-weight: bold; }
+.formulaire input, .formulaire select { width: 100%; padding: 9px; margin-top: 5px;
+       border: 1px solid #c5ccd6; border-radius: 4px; font-size: 14px; }
+.formulaire input[readonly] { background: #eef0f4; }
+.boutons { display: flex; gap: 10px; }
+
+.message { padding: 10px 14px; border-radius: 4px; margin-bottom: 16px; }
+.message.succes { background: #d9f2e3; color: #1b6b3a; }
+.message.erreur { background: #fbe0e0; color: #9b2c2c; }
+
+.carte-total { background: #fff; padding: 20px; border-radius: 6px; display: inline-flex;
+               flex-direction: column; align-items: center; margin-bottom: 24px; }
+.grand-nombre { font-size: 48px; font-weight: bold; color: #1f3a5f; }
+.deux-colonnes { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+@media (max-width: 700px) { .deux-colonnes { grid-template-columns: 1fr; } }

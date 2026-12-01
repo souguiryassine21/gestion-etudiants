@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gestion des étudiants</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav>
+        <span class="logo">🎓 Gestion des étudiants</span>
+        <a href="{{ url_for('index') }}">Liste</a>
+        <a href="{{ url_for('ajouter') }}">Ajouter</a>
+        <a href="{{ url_for('stats') }}">Statistiques</a>
+    </nav>
+
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for categorie, message in messages %}
+                <div class="message {{ categorie }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        {% block contenu %}{% endblock %}
+    </main>
+</body>
+</html>
