@@ -1,13 +1,14 @@
+import csv
+import io
 import os
 import sqlite3
-from flask import Flask, render_template, request, redirect, url_for, flash, g
+from flask import (Flask, render_template, request, redirect, url_for,
+                   flash, g, Response)
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "cle-de-developpement")
 
-# Sur Azure (Linux), /home est persistant. En local, on utilise le dossier du projet.
 DB_DIR = os.path.dirname(os.path.abspath(__file__))
-os.makedirs(DB_DIR, exist_ok=True)
 DATABASE = os.path.join(DB_DIR, "etudiants.db")
 
 NIVEAUX = ["L1", "L2", "L3", "M1", "M2"]
@@ -48,10 +49,23 @@ init_db()
 
 @app.route("/")
 def index():
-    etudiants = get_db().execute(
-        "SELECT * FROM etudiants ORDER BY nom, prenom"
-    ).fetchall()
-    return render_template("index.html", etudiants=etudiants)
+    q = request.args.get("q", "").strip()
+    niveau = request.args.get("niveau", "")
+
+    sql = "SELECT * FROM etudiants WHERE 1=1"
+    params = []
+    if q:
+        sql += (" AND (numero LIKE ? OR nom LIKE ? OR prenom LIKE ?"
+                " OR email LIKE ? OR filiere LIKE ?)")
+        params += [f"%{q}%"] * 5
+    if niveau:
+        sql += " AND niveau = ?"
+        params.append(niveau)
+    sql += " ORDER BY nom, prenom"
+
+    etudiants = get_db().execute(sql, params).fetchall()
+    return render_template("index.html", etudiants=etudiants,
+                           q=q, niveau=niveau, niveaux=NIVEAUX)
 
 
 @app.route("/ajouter", methods=["GET", "POST"])
@@ -135,13 +149,32 @@ def stats():
     db = get_db()
     total = db.execute("SELECT COUNT(*) FROM etudiants").fetchone()[0]
     par_filiere = db.execute(
-        "SELECT filiere, COUNT(*) AS nb FROM etudiants GROUP BY filiere ORDER BY nb DESC"
+        "SELECT filiere, COUNT(*) AS nb FROM etudiants "
+        "GROUP BY filiere ORDER BY nb DESC"
     ).fetchall()
     par_niveau = db.execute(
-        "SELECT niveau, COUNT(*) AS nb FROM etudiants GROUP BY niveau ORDER BY niveau"
+        "SELECT niveau, COUNT(*) AS nb FROM etudiants "
+        "GROUP BY niveau ORDER BY niveau"
     ).fetchall()
     return render_template("stats.html", total=total,
                            par_filiere=par_filiere, par_niveau=par_niveau)
+
+
+@app.route("/export")
+def export_csv():
+    rows = get_db().execute(
+        "SELECT * FROM etudiants ORDER BY nom, prenom"
+    ).fetchall()
+    sortie = io.StringIO()
+    writer = csv.writer(sortie, delimiter=";")
+    writer.writerow(["Numero", "Nom", "Prenom", "Email", "Filiere", "Niveau"])
+    for r in rows:
+        writer.writerow(list(r))
+    return Response(
+        "\ufeff" + sortie.getvalue(),
+        mimetype="text/csv",
+        headers={"Content-Disposition": "attachment; filename=etudiants.csv"},
+    )
 
 
 if __name__ == "__main__":

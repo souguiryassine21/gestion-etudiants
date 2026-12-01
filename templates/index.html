@@ -2,6 +2,19 @@
 {% block contenu %}
 <h1>Liste des étudiants</h1>
 
+<form method="get" class="recherche">
+    <input type="text" name="q" value="{{ q }}" placeholder="Rechercher (nom, email, filière...)">
+    <select name="niveau">
+        <option value="">Tous les niveaux</option>
+        {% for n in niveaux %}
+        <option value="{{ n }}" {% if niveau == n %}selected{% endif %}>{{ n }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-ajouter">Filtrer</button>
+    <a href="{{ url_for('index') }}" class="btn btn-annuler">Réinitialiser</a>
+    <a href="{{ url_for('export_csv') }}" class="btn btn-modifier">Exporter CSV</a>
+</form>
+
 {% if etudiants %}
 <div class="table-wrap">
 <table>
@@ -33,6 +46,6 @@
 </table>
 </div>
 {% else %}
-<p>Aucun étudiant pour le moment. <a href="{{ url_for('ajouter') }}">Ajouter le premier</a>.</p>
+<p>Aucun étudiant trouvé. <a href="{{ url_for('ajouter') }}">Ajouter un étudiant</a>.</p>
 {% endif %}
 {% endblock %}
