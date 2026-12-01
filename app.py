@@ -6,10 +6,7 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "cle-de-developpement")
 
 # Sur Azure (Linux), /home est persistant. En local, on utilise le dossier du projet.
-if os.environ.get("WEBSITE_SITE_NAME"):
-    DB_DIR = "/home/data"
-else:
-    DB_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_DIR = os.path.dirname(os.path.abspath(__file__))
 os.makedirs(DB_DIR, exist_ok=True)
 DATABASE = os.path.join(DB_DIR, "etudiants.db")
 
