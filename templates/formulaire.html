@@ -1,35 +1,43 @@
 {% extends "base.html" %}
 {% block contenu %}
-<h1>{{ "Modifier" if modification else "Ajouter" }} un étudiant</h1>
+<div class="entete-page">
+    <div>
+        <h1>{{ "Modifier" if modification else "Ajouter" }} un étudiant</h1>
+        <p class="sous-titre">Tous les champs sont obligatoires.</p>
+    </div>
+</div>
 
-<form method="post" class="formulaire">
-    <label>Numéro
-        <input type="text" name="numero" value="{{ etudiant.numero or '' }}"
-               {% if modification %}readonly{% endif %} required>
-    </label>
-    <label>Nom
-        <input type="text" name="nom" value="{{ etudiant.nom or '' }}" required>
-    </label>
-    <label>Prénom
-        <input type="text" name="prenom" value="{{ etudiant.prenom or '' }}" required>
-    </label>
-    <label>Email
-        <input type="email" name="email" value="{{ etudiant.email or '' }}" required>
-    </label>
-    <label>Filière
-        <input type="text" name="filiere" value="{{ etudiant.filiere or '' }}"
-               placeholder="Ex : Informatique" required>
-    </label>
-    <label>Niveau
-        <select name="niveau" required>
-            {% for n in niveaux %}
-            <option value="{{ n }}" {% if etudiant.niveau == n %}selected{% endif %}>{{ n }}</option>
-            {% endfor %}
-        </select>
-    </label>
+<form method="post" class="carte formulaire">
+    <div class="grille-form">
+        <label>Numéro
+            <input type="text" name="numero" value="{{ etudiant.numero or '' }}"
+                   placeholder="Ex : E001" {% if modification %}readonly{% endif %} required>
+        </label>
+        <label>Email
+            <input type="email" name="email" value="{{ etudiant.email or '' }}"
+                   placeholder="prenom.nom@exemple.com" required>
+        </label>
+        <label>Nom
+            <input type="text" name="nom" value="{{ etudiant.nom or '' }}" required>
+        </label>
+        <label>Prénom
+            <input type="text" name="prenom" value="{{ etudiant.prenom or '' }}" required>
+        </label>
+        <label>Filière
+            <input type="text" name="filiere" value="{{ etudiant.filiere or '' }}"
+                   placeholder="Ex : Informatique" required>
+        </label>
+        <label>Niveau
+            <select name="niveau" required>
+                {% for n in niveaux %}
+                <option value="{{ n }}" {% if etudiant.niveau == n %}selected{% endif %}>{{ n }}</option>
+                {% endfor %}
+            </select>
+        </label>
+    </div>
     <div class="boutons">
-        <button type="submit" class="btn btn-ajouter">Enregistrer</button>
-        <a href="{{ url_for('index') }}" class="btn btn-annuler">Annuler</a>
+        <button type="submit" class="btn btn-principal">Enregistrer</button>
+        <a href="{{ url_for('index') }}" class="btn btn-secondaire">Annuler</a>
     </div>
 </form>
 {% endblock %}

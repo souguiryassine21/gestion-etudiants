@@ -7,20 +7,29 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <nav>
-        <span class="logo">🎓 Gestion des étudiants</span>
-        <a href="{{ url_for('index') }}">Liste</a>
-        {% if session.get('admin') %}
-        <a href="{{ url_for('ajouter') }}">Ajouter</a>
-        {% endif %}
-        <a href="{{ url_for('stats') }}">Statistiques</a>
-        {% if session.get('admin') %}
-        <span class="badge-admin">Administrateur</span>
-        <a href="{{ url_for('logout') }}">Déconnexion</a>
-        {% else %}
-        <a href="{{ url_for('login') }}">Connexion</a>
-        {% endif %}
-    </nav>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" href="{{ url_for('index') }}">
+                <span class="brand-icon">🎓</span>
+                <span>Gestion des étudiants</span>
+            </a>
+            <nav class="menu">
+                <a href="{{ url_for('index') }}" class="{{ 'actif' if request.endpoint == 'index' }}">Liste</a>
+                {% if session.get('admin') %}
+                <a href="{{ url_for('ajouter') }}" class="{{ 'actif' if request.endpoint == 'ajouter' }}">Ajouter</a>
+                {% endif %}
+                <a href="{{ url_for('stats') }}" class="{{ 'actif' if request.endpoint == 'stats' }}">Statistiques</a>
+            </nav>
+            <div class="compte">
+                {% if session.get('admin') %}
+                <span class="badge-admin">● Administrateur</span>
+                <a class="lien-compte" href="{{ url_for('logout') }}">Déconnexion</a>
+                {% else %}
+                <a class="lien-compte" href="{{ url_for('login') }}">Connexion</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
 
     <main>
         {% with messages = get_flashed_messages(with_categories=true) %}
@@ -31,5 +40,9 @@
 
         {% block contenu %}{% endblock %}
     </main>
+
+    <footer class="pied">Mini-projet Cloud Computing · Flask · Render</footer>
+
+    {% block scripts %}{% endblock %}
 </body>
 </html>

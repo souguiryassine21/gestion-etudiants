@@ -1,38 +1,130 @@
 {% extends "base.html" %}
 {% block contenu %}
-<h1>Statistiques</h1>
+<div class="entete-page">
+    <div>
+        <h1>Statistiques</h1>
+        <p class="sous-titre">Vue d'ensemble des étudiants inscrits</p>
+    </div>
+</div>
 
-<div class="carte-total">
-    <span class="grand-nombre">{{ total }}</span>
-    <span>étudiant(s) au total</span>
+<div class="kpis">
+    <div class="carte kpi">
+        <span class="kpi-icone">👥</span>
+        <span class="kpi-valeur">{{ total }}</span>
+        <span class="kpi-label">Étudiants au total</span>
+    </div>
+    <div class="carte kpi">
+        <span class="kpi-icone">📚</span>
+        <span class="kpi-valeur">{{ par_filiere|length }}</span>
+        <span class="kpi-label">Filières</span>
+    </div>
+    <div class="carte kpi">
+        <span class="kpi-icone">🎯</span>
+        <span class="kpi-valeur">{{ par_niveau|length }}</span>
+        <span class="kpi-label">Niveaux représentés</span>
+    </div>
+    <div class="carte kpi">
+        <span class="kpi-icone">🏆</span>
+        <span class="kpi-valeur kpi-texte">{{ par_filiere[0].filiere if par_filiere else '—' }}</span>
+        <span class="kpi-label">Filière la plus représentée</span>
+    </div>
+</div>
+
+{% if total > 0 %}
+<div class="deux-colonnes">
+    <div class="carte">
+        <h2>Répartition par filière</h2>
+        <div class="graphique"><canvas id="graphFiliere"></canvas></div>
+    </div>
+    <div class="carte">
+        <h2>Répartition par niveau</h2>
+        <div class="graphique"><canvas id="graphNiveau"></canvas></div>
+    </div>
 </div>
 
 <div class="deux-colonnes">
-    <div>
-        <h2>Répartition par filière</h2>
+    <div class="carte">
+        <h2>Détail par filière</h2>
         <table>
             <thead><tr><th>Filière</th><th>Nombre</th></tr></thead>
             <tbody>
                 {% for l in par_filiere %}
                 <tr><td>{{ l.filiere }}</td><td>{{ l.nb }}</td></tr>
-                {% else %}
-                <tr><td colspan="2">Aucune donnée</td></tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
-    <div>
-        <h2>Répartition par niveau</h2>
+    <div class="carte">
+        <h2>Détail par niveau</h2>
         <table>
             <thead><tr><th>Niveau</th><th>Nombre</th></tr></thead>
             <tbody>
                 {% for l in par_niveau %}
-                <tr><td>{{ l.niveau }}</td><td>{{ l.nb }}</td></tr>
-                {% else %}
-                <tr><td colspan="2">Aucune donnée</td></tr>
+                <tr><td><span class="badge niv-{{ l.niveau }}">{{ l.niveau }}</span></td><td>{{ l.nb }}</td></tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
 </div>
+{% else %}
+<div class="carte vide">
+    <div class="vide-icone">📊</div>
+    <p>Aucune donnée à afficher pour le moment.</p>
+    <p class="sous-titre">Ajoutez des étudiants pour voir les graphiques.</p>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if total > 0 %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+    const labelsFiliere = {{ par_filiere | map(attribute='filiere') | list | tojson }};
+    const valeursFiliere = {{ par_filiere | map(attribute='nb') | list | tojson }};
+    const labelsNiveau = {{ par_niveau | map(attribute='niveau') | list | tojson }};
+    const valeursNiveau = {{ par_niveau | map(attribute='nb') | list | tojson }};
+
+    const palette = ['#2563eb', '#16a34a', '#f59e0b', '#dc2626', '#7c3aed',
+                     '#0891b2', '#db2777', '#65a30d', '#ea580c', '#475569'];
+
+    new Chart(document.getElementById('graphFiliere'), {
+        type: 'pie',
+        data: {
+            labels: labelsFiliere,
+            datasets: [{
+                data: valeursFiliere,
+                backgroundColor: palette,
+                borderColor: '#ffffff',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom' } }
+        }
+    });
+
+    new Chart(document.getElementById('graphNiveau'), {
+        type: 'bar',
+        data: {
+            labels: labelsNiveau,
+            datasets: [{
+                label: "Nombre d'étudiants",
+                data: valeursNiveau,
+                backgroundColor: palette,
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, ticks: { precision: 0 } }
+            }
+        }
+    });
+</script>
+{% endif %}
 {% endblock %}
