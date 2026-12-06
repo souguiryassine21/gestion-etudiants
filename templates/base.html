@@ -10,8 +10,16 @@
     <nav>
         <span class="logo">🎓 Gestion des étudiants</span>
         <a href="{{ url_for('index') }}">Liste</a>
+        {% if session.get('admin') %}
         <a href="{{ url_for('ajouter') }}">Ajouter</a>
+        {% endif %}
         <a href="{{ url_for('stats') }}">Statistiques</a>
+        {% if session.get('admin') %}
+        <span class="badge-admin">Administrateur</span>
+        <a href="{{ url_for('logout') }}">Déconnexion</a>
+        {% else %}
+        <a href="{{ url_for('login') }}">Connexion</a>
+        {% endif %}
     </nav>
 
     <main>

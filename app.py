@@ -1,12 +1,20 @@
 import csv
+import hmac
 import io
 import os
 import sqlite3
+from functools import wraps
 from flask import (Flask, render_template, request, redirect, url_for,
-                   flash, g, Response)
+                   flash, g, Response, session)
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "cle-de-developpement")
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+
+# Identifiants administrateur : lus dans l'environnement, jamais dans le code
+ADMIN_USER = os.environ.get("ADMIN_USER", "admin")
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD")
 
 DB_DIR = os.path.dirname(os.path.abspath(__file__))
 DATABASE = os.path.join(DB_DIR, "etudiants.db")
@@ -47,6 +55,40 @@ def init_db():
 init_db()
 
 
+def login_required(vue):
+    """Réserve une page à l'administrateur connecté."""
+    @wraps(vue)
+    def enveloppe(*args, **kwargs):
+        if not session.get("admin"):
+            flash("Connexion administrateur requise.", "erreur")
+            return redirect(url_for("login"))
+        return vue(*args, **kwargs)
+    return enveloppe
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        utilisateur = request.form.get("utilisateur", "").strip()
+        mot_de_passe = request.form.get("mot_de_passe", "")
+        if (ADMIN_PASSWORD
+                and hmac.compare_digest(utilisateur.encode(), ADMIN_USER.encode())
+                and hmac.compare_digest(mot_de_passe.encode(), ADMIN_PASSWORD.encode())):
+            session.clear()
+            session["admin"] = True
+            flash("Connexion réussie.", "succes")
+            return redirect(url_for("index"))
+        flash("Identifiants incorrects.", "erreur")
+    return render_template("login.html")
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    flash("Vous êtes déconnecté.", "succes")
+    return redirect(url_for("index"))
+
+
 @app.route("/")
 def index():
     q = request.args.get("q", "").strip()
@@ -69,6 +111,7 @@ def index():
 
 
 @app.route("/ajouter", methods=["GET", "POST"])
+@login_required
 def ajouter():
     if request.method == "POST":
         numero = request.form["numero"].strip()
@@ -101,6 +144,7 @@ def ajouter():
 
 
 @app.route("/modifier/<numero>", methods=["GET", "POST"])
+@login_required
 def modifier(numero):
     db = get_db()
     etudiant = db.execute(
@@ -136,6 +180,7 @@ def modifier(numero):
 
 
 @app.route("/supprimer/<numero>", methods=["POST"])
+@login_required
 def supprimer(numero):
     db = get_db()
     db.execute("DELETE FROM etudiants WHERE numero = ?", (numero,))
@@ -161,6 +206,7 @@ def stats():
 
 
 @app.route("/export")
+@login_required
 def export_csv():
     rows = get_db().execute(
         "SELECT * FROM etudiants ORDER BY nom, prenom"

@@ -44,3 +44,4 @@ th { background: #1f3a5f; color: #fff; }
 .recherche select { padding: 9px; border: 1px solid #c5ccd6; border-radius: 4px; }
 
 @media (max-width: 700px) { .deux-colonnes { grid-template-columns: 1fr; } }
+.badge-admin { background: #2e9e5b; color: #fff; padding: 3px 10px; border-radius: 12px; font-size: 13px; }

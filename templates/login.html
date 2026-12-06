@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h1>Connexion administrateur</h1>
+
+<form method="post" class="formulaire">
+    <label>Nom d'utilisateur
+        <input type="text" name="utilisateur" autocomplete="username" required>
+    </label>
+    <label>Mot de passe
+        <input type="password" name="mot_de_passe" autocomplete="current-password" required>
+    </label>
+    <div class="boutons">
+        <button type="submit" class="btn btn-ajouter">Se connecter</button>
+        <a href="{{ url_for('index') }}" class="btn btn-annuler">Annuler</a>
+    </div>
+</form>
+{% endblock %}

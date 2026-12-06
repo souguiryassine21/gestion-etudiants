@@ -12,7 +12,9 @@
     </select>
     <button type="submit" class="btn btn-ajouter">Filtrer</button>
     <a href="{{ url_for('index') }}" class="btn btn-annuler">Réinitialiser</a>
+    {% if session.get('admin') %}
     <a href="{{ url_for('export_csv') }}" class="btn btn-modifier">Exporter CSV</a>
+    {% endif %}
 </form>
 
 {% if etudiants %}
@@ -21,7 +23,8 @@
     <thead>
         <tr>
             <th>Numéro</th><th>Nom</th><th>Prénom</th><th>Email</th>
-            <th>Filière</th><th>Niveau</th><th>Actions</th>
+            <th>Filière</th><th>Niveau</th>
+            {% if session.get('admin') %}<th>Actions</th>{% endif %}
         </tr>
     </thead>
     <tbody>
@@ -33,6 +36,7 @@
             <td>{{ e.email }}</td>
             <td>{{ e.filiere }}</td>
             <td>{{ e.niveau }}</td>
+            {% if session.get('admin') %}
             <td class="actions">
                 <a class="btn btn-modifier" href="{{ url_for('modifier', numero=e.numero) }}">Modifier</a>
                 <form method="post" action="{{ url_for('supprimer', numero=e.numero) }}"
@@ -40,12 +44,14 @@
                     <button class="btn btn-supprimer" type="submit">Supprimer</button>
                 </form>
             </td>
+            {% endif %}
         </tr>
         {% endfor %}
     </tbody>
 </table>
 </div>
 {% else %}
-<p>Aucun étudiant trouvé. <a href="{{ url_for('ajouter') }}">Ajouter un étudiant</a>.</p>
+<p>Aucun étudiant trouvé.
+{% if session.get('admin') %}<a href="{{ url_for('ajouter') }}">Ajouter un étudiant</a>.{% else %}Connectez-vous en administrateur pour en ajouter.{% endif %}</p>
 {% endif %}
 {% endblock %}
